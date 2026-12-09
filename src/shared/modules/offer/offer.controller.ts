@@ -3,7 +3,7 @@ import { StatusCodes } from 'http-status-codes';
 import { inject, injectable } from 'inversify';
 import { fillDTO } from '../../helpers/index.js';
 import { Logger } from '../../libs/logger/index.js';
-import { BaseController, HttpMethod } from '../../libs/rest/index.js';
+import { BaseController, HttpError, HttpMethod } from '../../libs/rest/index.js';
 import { City, Component } from '../../types/index.js';
 import { OfferService } from './offer-service.interface.js';
 import { CreateOfferRequest } from './create-offer-request.type.js';
@@ -44,21 +44,20 @@ export class OfferController extends BaseController {
   public async show(req: Request, res: Response): Promise<void> {
     const offer = await this.offerService.findById(String(req.params.offerId));
     if (!offer) {
-      this.send(res, StatusCodes.NOT_FOUND, { message: 'Offer not found' });
-      return;
+      throw new HttpError(StatusCodes.NOT_FOUND, 'Offer not found', 'OfferController.show');
     }
     this.ok(res, fillDTO(OfferRdo, offer));
   }
 
-  public create(_req: CreateOfferRequest, res: Response): void {
-    this.send(res, StatusCodes.NOT_IMPLEMENTED, { message: 'Offer creation requires authorization' });
+  public create(_req: CreateOfferRequest, _res: Response): void {
+    throw new HttpError(StatusCodes.NOT_IMPLEMENTED, 'Offer creation requires authorization', 'OfferController.create');
   }
 
-  public update(_req: UpdateOfferRequest, res: Response): void {
-    this.send(res, StatusCodes.NOT_IMPLEMENTED, { message: 'Offer updates require authorization' });
+  public update(_req: UpdateOfferRequest, _res: Response): void {
+    throw new HttpError(StatusCodes.NOT_IMPLEMENTED, 'Offer updates require authorization', 'OfferController.update');
   }
 
-  public delete(_req: Request, res: Response): void {
-    this.send(res, StatusCodes.NOT_IMPLEMENTED, { message: 'Offer deletion requires authorization' });
+  public delete(_req: Request, _res: Response): void {
+    throw new HttpError(StatusCodes.NOT_IMPLEMENTED, 'Offer deletion requires authorization', 'OfferController.delete');
   }
 }

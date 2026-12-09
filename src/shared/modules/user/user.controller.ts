@@ -3,7 +3,7 @@ import { StatusCodes } from 'http-status-codes';
 import { inject, injectable } from 'inversify';
 import { Config, RestSchema } from '../../libs/config/index.js';
 import { Logger } from '../../libs/logger/index.js';
-import { BaseController, HttpMethod } from '../../libs/rest/index.js';
+import { BaseController, HttpError, HttpMethod } from '../../libs/rest/index.js';
 import { Component, UserType } from '../../types/index.js';
 import { fillDTO } from '../../helpers/index.js';
 import { UserService } from './user-service.interface.js';
@@ -31,8 +31,7 @@ export class UserController extends BaseController {
   public async create({ body }: CreateUserRequest, res: Response): Promise<void> {
     const existsUser = await this.userService.findByEmail(body.email);
     if (existsUser) {
-      this.send(res, StatusCodes.CONFLICT, { message: 'User with this email already exists' });
-      return;
+      throw new HttpError(StatusCodes.CONFLICT, 'User with this email already exists', 'UserController.create');
     }
 
     const user = await this.userService.create({
@@ -45,19 +44,19 @@ export class UserController extends BaseController {
     this.created(res, fillDTO(UserRdo, user));
   }
 
-  public login(_req: LoginUserRequest, res: Response): void {
-    this.send(res, StatusCodes.NOT_IMPLEMENTED, { message: 'Authorization is not implemented yet' });
+  public login(_req: LoginUserRequest, _res: Response): void {
+    throw new HttpError(StatusCodes.NOT_IMPLEMENTED, 'Authorization is not implemented yet', 'UserController.login');
   }
 
-  public checkLogin(_req: Request, res: Response): void {
-    this.send(res, StatusCodes.NOT_IMPLEMENTED, { message: 'Authorization is not implemented yet' });
+  public checkLogin(_req: Request, _res: Response): void {
+    throw new HttpError(StatusCodes.NOT_IMPLEMENTED, 'Authorization is not implemented yet', 'UserController.checkLogin');
   }
 
-  public logout(_req: Request, res: Response): void {
-    this.send(res, StatusCodes.NOT_IMPLEMENTED, { message: 'Authorization is not implemented yet' });
+  public logout(_req: Request, _res: Response): void {
+    throw new HttpError(StatusCodes.NOT_IMPLEMENTED, 'Authorization is not implemented yet', 'UserController.logout');
   }
 
-  public uploadAvatar(_req: Request, res: Response): void {
-    this.send(res, StatusCodes.NOT_IMPLEMENTED, { message: 'Avatar upload is not implemented yet' });
+  public uploadAvatar(_req: Request, _res: Response): void {
+    throw new HttpError(StatusCodes.NOT_IMPLEMENTED, 'Avatar upload is not implemented yet', 'UserController.uploadAvatar');
   }
 }
