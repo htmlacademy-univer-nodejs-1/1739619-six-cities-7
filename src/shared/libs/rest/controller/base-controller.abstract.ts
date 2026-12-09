@@ -1,9 +1,9 @@
 import { Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { injectable } from 'inversify';
-import { Logger } from '../logger/index.js';
+import { Logger } from '../../logger/index.js';
 import { Controller } from './controller.interface.js';
-import { Route } from './route.interface.js';
+import { Route } from '../types/route.interface.js';
 
 const DEFAULT_CONTENT_TYPE = 'application/json';
 
@@ -41,7 +41,7 @@ export abstract class BaseController implements Controller {
     this.send(res, StatusCodes.CREATED, data);
   }
 
-  public noContent<T>(res: Response, data: T): void {
-    this.send(res, StatusCodes.NO_CONTENT, data);
+  public noContent(res: Response): void {
+    res.status(StatusCodes.NO_CONTENT).end();
   }
 }

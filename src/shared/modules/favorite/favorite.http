@@ -1,0 +1,11 @@
+@host = http://localhost:4000
+@offerId = 507f1f77bcf86cd799439011
+
+### Список избранного — пока 501
+GET {{host}}/favorites
+
+### Добавление в избранное — пока 501
+PUT {{host}}/favorites/{{offerId}}
+
+### Удаление из избранного — пока 501
+DELETE {{host}}/favorites/{{offerId}}

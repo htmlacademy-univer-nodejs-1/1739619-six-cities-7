@@ -1,0 +1,29 @@
+@host = http://localhost:4000
+
+### Регистрация пользователя
+POST {{host}}/users/register
+Content-Type: application/json
+
+{
+  "name": "Julia",
+  "email": "julia@example.com",
+  "password": "secret123"
+}
+
+### Авторизация — пока 501
+POST {{host}}/users/login
+Content-Type: application/json
+
+{
+  "email": "julia@example.com",
+  "password": "secret123"
+}
+
+### Проверка авторизации — пока 501
+GET {{host}}/users/login
+
+### Выход — пока 501
+DELETE {{host}}/users/login
+
+### Загрузка аватара — пока 501
+POST {{host}}/users/avatar
