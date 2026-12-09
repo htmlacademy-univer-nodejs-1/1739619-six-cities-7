@@ -1,0 +1,48 @@
+@host = http://localhost:4000
+@offerId = 507f1f77bcf86cd799439011
+
+### Список предложений
+GET {{host}}/offers?limit=10
+
+### Премиальные предложения
+GET {{host}}/offers/premium?city=Paris
+
+### Подробная информация
+GET {{host}}/offers/{{offerId}}
+
+### Создание предложения — пока 501
+POST {{host}}/offers
+Content-Type: application/json
+
+{
+  "title": "Уютная квартира в центре Парижа",
+  "description": "Светлая квартира рядом с парком и станцией метро.",
+  "city": "Paris",
+  "previewImage": "https://example.com/preview.jpg",
+  "images": [
+    "https://example.com/1.jpg",
+    "https://example.com/2.jpg",
+    "https://example.com/3.jpg",
+    "https://example.com/4.jpg",
+    "https://example.com/5.jpg",
+    "https://example.com/6.jpg"
+  ],
+  "isPremium": false,
+  "housingType": "apartment",
+  "roomsCount": 2,
+  "guestsCount": 3,
+  "rentPrice": 250,
+  "amenities": ["Towels"],
+  "coordinates": { "latitude": 48.85661, "longitude": 2.351499 }
+}
+
+### Обновление предложения — пока 501
+PATCH {{host}}/offers/{{offerId}}
+Content-Type: application/json
+
+{
+  "rentPrice": 300
+}
+
+### Удаление предложения — пока 501
+DELETE {{host}}/offers/{{offerId}}

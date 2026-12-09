@@ -5,3 +5,8 @@ export * from './dto/create-user.dto.js';
 export { LoginUserDto } from './dto/login-user.dto.js';
 export { UpdateUserDto } from './dto/update-user.dto.js';
 export { createUserContainer } from './user.container.js';
+export { UserController } from './user.controller.js';
+export { RegisterUserDto } from './dto/register-user.dto.js';
+export { UserRdo } from './rdo/user.rdo.js';
+export { CreateUserRequest } from './create-user-request.type.js';
+export { LoginUserRequest } from './login-user-request.type.js';

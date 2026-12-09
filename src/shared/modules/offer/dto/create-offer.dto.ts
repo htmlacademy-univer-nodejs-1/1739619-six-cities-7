@@ -1,18 +1,6 @@
-import { Amenity, City, Coordinates, HousingType } from '../../../types/index.js';
+import { CreateOfferRequestDto } from './create-offer-request.dto.js';
 
-export class CreateOfferDto {
-  public title: string;
-  public description: string;
+export class CreateOfferDto extends CreateOfferRequestDto {
   public publicationDate?: Date;
-  public city: City;
-  public previewImage: string;
-  public images: string[];
-  public isPremium: boolean;
-  public housingType: HousingType;
-  public roomsCount: number;
-  public guestsCount: number;
-  public rentPrice: number;
-  public amenities: Amenity[];
-  public coordinates: Coordinates;
   public author: string;
 }
