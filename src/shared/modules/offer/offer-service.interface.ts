@@ -11,8 +11,8 @@ export interface OfferService {
   find(count?: number, userId?: string): Promise<DocumentType<OfferEntity>[]>;
   findPremiumByCity(city: City, userId?: string): Promise<DocumentType<OfferEntity>[]>;
   findFavorites(userId: string): Promise<DocumentType<OfferEntity>[]>;
-  updateById(id: string, authorId: string, dto: UpdateOfferDto): Promise<DocumentType<OfferEntity> | null>;
-  deleteById(id: string, authorId: string): Promise<DocumentType<OfferEntity> | null>;
+  updateById(id: string, dto: UpdateOfferDto): Promise<DocumentType<OfferEntity> | null>;
+  deleteById(id: string): Promise<DocumentType<OfferEntity> | null>;
   addRating(id: string, dto: AddOfferRatingDto): Promise<DocumentType<OfferEntity> | null>;
   exists(id: string): Promise<boolean>;
 }

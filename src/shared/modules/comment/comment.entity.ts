@@ -10,6 +10,7 @@ export interface CommentEntity extends defaultClasses.Base {}
   schemaOptions: {
     collection: 'comments',
     timestamps: true,
+    toObject: { virtuals: true },
   }
 })
 export class CommentEntity extends defaultClasses.TimeStamps {
