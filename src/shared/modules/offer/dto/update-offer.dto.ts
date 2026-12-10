@@ -1,6 +1,12 @@
 import { Amenity, City, Coordinates, HousingType } from '../../../types/index.js';
+import { CreateOfferRequestDto } from './create-offer-request.dto.js';
 
 export class UpdateOfferDto {
+  public static schema = CreateOfferRequestDto.schema.fork([
+    'title', 'description', 'city', 'previewImage', 'images', 'isPremium',
+    'housingType', 'roomsCount', 'guestsCount', 'rentPrice', 'amenities', 'coordinates',
+  ], (schema) => schema.optional()).min(1);
+
   public title?: string;
   public description?: string;
   public city?: City;
