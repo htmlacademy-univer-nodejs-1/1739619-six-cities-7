@@ -3,7 +3,7 @@ import { StatusCodes } from 'http-status-codes';
 import { inject, injectable } from 'inversify';
 import { fillDTO } from '../../helpers/index.js';
 import { Logger } from '../../libs/logger/index.js';
-import { BaseController, HttpError, HttpMethod, ValidateObjectIdMiddleware } from '../../libs/rest/index.js';
+import { BaseController, HttpError, HttpMethod, ValidateDtoMiddleware, ValidateObjectIdMiddleware } from '../../libs/rest/index.js';
 import { City, Component } from '../../types/index.js';
 import { CommentRdo, CommentService } from '../comment/index.js';
 import { OfferService } from './offer-service.interface.js';
@@ -12,6 +12,8 @@ import { UpdateOfferRequest } from './update-offer-request.type.js';
 import { OfferRdo } from './rdo/offer.rdo.js';
 import { OfferSummaryRdo } from './rdo/offer-summary.rdo.js';
 import { ParamOfferId } from './param-offerid.type.js';
+import { CreateOfferDto } from './dto/create-offer.dto.js';
+import { UpdateOfferDto } from './dto/update-offer.dto.js';
 
 @injectable()
 export class OfferController extends BaseController {
@@ -24,7 +26,12 @@ export class OfferController extends BaseController {
 
     this.logger.info('Register routes for OfferController…');
     this.addRoute({ path: '/', method: HttpMethod.Get, handler: this.index });
-    this.addRoute({ path: '/', method: HttpMethod.Post, handler: this.create });
+    this.addRoute({
+      path: '/',
+      method: HttpMethod.Post,
+      handler: this.create,
+      middlewares: [new ValidateDtoMiddleware(CreateOfferDto.schema)],
+    });
     this.addRoute({ path: '/premium', method: HttpMethod.Get, handler: this.premium });
     this.addRoute({
       path: '/:offerId',
@@ -36,7 +43,10 @@ export class OfferController extends BaseController {
       path: '/:offerId',
       method: HttpMethod.Patch,
       handler: this.update,
-      middlewares: [new ValidateObjectIdMiddleware('offerId')],
+      middlewares: [
+        new ValidateObjectIdMiddleware('offerId'),
+        new ValidateDtoMiddleware(UpdateOfferDto.schema),
+      ],
     });
     this.addRoute({
       path: '/:offerId',

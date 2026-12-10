@@ -5,9 +5,7 @@ import { Logger } from '../../libs/logger/index.js';
 import { BaseController, HttpError, HttpMethod, ValidateObjectIdMiddleware } from '../../libs/rest/index.js';
 import { fillDTO } from '../../helpers/index.js';
 import { Component } from '../../types/index.js';
-import { OfferService } from '../offer/index.js';
-import { OfferRdo } from '../offer/rdo/offer.rdo.js';
-import { OfferSummaryRdo } from '../offer/rdo/offer-summary.rdo.js';
+import { OfferRdo, OfferService, OfferSummaryRdo } from '../offer/index.js';
 import { UserService } from '../user/index.js';
 import { FavoriteService } from './favorite-service.interface.js';
 

@@ -3,8 +3,6 @@ import { Types } from 'mongoose';
 import { User, UserType } from '../../types/index.js';
 import { createSHA256 } from '../../helpers/index.js';
 
-export interface UserEntity extends defaultClasses.Base {}
-
 @modelOptions({
   schemaOptions: {
     collection: 'users',
@@ -24,7 +22,10 @@ export interface UserEntity extends defaultClasses.Base {}
   }
 })
 
-export class UserEntity extends defaultClasses.TimeStamps implements User {
+export class UserEntity extends defaultClasses.TimeStamps implements User, defaultClasses.Base {
+  public _id: Types.ObjectId;
+  public id: string;
+
   @prop({ required: true, default: '', minlength: 1, maxlength: 15 })
   public name: string;
 
