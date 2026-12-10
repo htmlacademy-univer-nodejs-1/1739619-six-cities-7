@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { inject, injectable } from 'inversify';
 import { Logger } from '../../libs/logger/index.js';
-import { BaseController, HttpError, HttpMethod, ValidateObjectIdMiddleware } from '../../libs/rest/index.js';
+import { BaseController, DocumentExistsMiddleware, HttpError, HttpMethod, ValidateObjectIdMiddleware } from '../../libs/rest/index.js';
 import { fillDTO } from '../../helpers/index.js';
 import { Component } from '../../types/index.js';
 import { OfferRdo, OfferService, OfferSummaryRdo } from '../offer/index.js';
@@ -25,13 +25,19 @@ export class FavoriteController extends BaseController {
       path: '/:offerId',
       method: HttpMethod.Put,
       handler: this.create,
-      middlewares: [new ValidateObjectIdMiddleware('offerId')],
+      middlewares: [
+        new ValidateObjectIdMiddleware('offerId'),
+        new DocumentExistsMiddleware(this.offerService, 'Offer', 'offerId'),
+      ],
     });
     this.addRoute({
       path: '/:offerId',
       method: HttpMethod.Delete,
       handler: this.delete,
-      middlewares: [new ValidateObjectIdMiddleware('offerId')],
+      middlewares: [
+        new ValidateObjectIdMiddleware('offerId'),
+        new DocumentExistsMiddleware(this.offerService, 'Offer', 'offerId'),
+      ],
     });
   }
 
@@ -52,9 +58,6 @@ export class FavoriteController extends BaseController {
   public async create(req: Request, res: Response): Promise<void> {
     const userId = await this.getUserId(req);
     const offerId = String(req.params.offerId);
-    if (!await this.offerService.exists(offerId)) {
-      throw new HttpError(StatusCodes.NOT_FOUND, 'Offer not found', 'FavoriteController.create');
-    }
     const offer = await this.favoriteService.add({ user: userId, offer: offerId });
     this.ok(res, fillDTO(OfferRdo, offer));
   }
@@ -62,9 +65,6 @@ export class FavoriteController extends BaseController {
   public async delete(req: Request, res: Response): Promise<void> {
     const userId = await this.getUserId(req);
     const offer = await this.favoriteService.remove(userId, String(req.params.offerId));
-    if (!offer) {
-      throw new HttpError(StatusCodes.NOT_FOUND, 'Offer not found', 'FavoriteController.delete');
-    }
     this.ok(res, fillDTO(OfferRdo, offer));
   }
 }
