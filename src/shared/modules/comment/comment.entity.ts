@@ -3,16 +3,18 @@ import { Types } from 'mongoose';
 import { OfferEntity } from '../offer/index.js';
 import { UserEntity } from '../user/index.js';
 
-export interface CommentEntity extends defaultClasses.Base {}
-
 @index({ offerId: 1, publicationDate: -1, _id: -1 })
 @modelOptions({
   schemaOptions: {
     collection: 'comments',
     timestamps: true,
+    toObject: { virtuals: true },
   }
 })
-export class CommentEntity extends defaultClasses.TimeStamps {
+export class CommentEntity extends defaultClasses.TimeStamps implements defaultClasses.Base {
+  public _id: Types.ObjectId;
+  public id: string;
+
   @prop({ trim: true, required: true })
   public text: string;
 

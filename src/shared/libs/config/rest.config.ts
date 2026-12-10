@@ -18,10 +18,20 @@ export class RestConfig implements Config<RestSchema> {
       throw new Error('Can\'t read .env file. Perhaps the file does not exists.');
     }
 
-    configRestSchema.load({});
-    configRestSchema.validate({ allowed: 'strict', output: this.logger.info });
+    const { error, value } = configRestSchema.validate({
+      PORT: process.env.PORT,
+      SALT: process.env.SALT,
+      DB_HOST: process.env.DB_HOST,
+      DB_USER: process.env.DB_USER,
+      DB_PASSWORD: process.env.DB_PASSWORD,
+      DB_PORT: process.env.DB_PORT,
+      DB_NAME: process.env.DB_NAME,
+    });
+    if (error) {
+      throw new Error(`Invalid environment variables: ${error.message}`);
+    }
 
-    this.config = configRestSchema.getProperties();
+    this.config = value;
     this.logger.info('.env file found and successfully parsed!');
   }
 

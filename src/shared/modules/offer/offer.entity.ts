@@ -12,8 +12,6 @@ class Coordinates {
   public longitude!: number;
 }
 
-export interface OfferEntity extends defaultClasses.Base {}
-
 @modelOptions({
   schemaOptions: {
     collection: 'offers',
@@ -34,7 +32,10 @@ export interface OfferEntity extends defaultClasses.Base {}
     },
   }
 })
-export class OfferEntity extends defaultClasses.TimeStamps {
+export class OfferEntity extends defaultClasses.TimeStamps implements defaultClasses.Base {
+  public _id: Types.ObjectId;
+  public id: string;
+
   @prop({ required: true, minlength: 10, maxlength: 100 })
   public title!: string;
 

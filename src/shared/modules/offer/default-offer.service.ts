@@ -77,21 +77,20 @@ export class DefaultOfferService implements OfferService {
     return offers;
   }
 
-  public async updateById(id: string, authorId: string, dto: UpdateOfferDto): Promise<DocumentType<OfferEntity> | null> {
-    const offer = await this.offerModel.findOneAndUpdate<DocumentType<OfferEntity>>(
-      { _id: id, author: authorId },
+  public async updateById(id: string, dto: UpdateOfferDto): Promise<DocumentType<OfferEntity> | null> {
+    const offer = await this.offerModel.findByIdAndUpdate<DocumentType<OfferEntity>>(
+      id,
       { $set: this.getEditableFields(dto) },
       { returnDocument: 'after' },
     ).exec();
     if (offer) {
       await offer.populate('author');
-      await this.setFavoriteFlags([offer], authorId);
     }
     return offer;
   }
 
-  public async deleteById(id: string, authorId: string): Promise<DocumentType<OfferEntity> | null> {
-    const offer = await this.offerModel.findOneAndDelete<DocumentType<OfferEntity>>({ _id: id, author: authorId }).exec();
+  public async deleteById(id: string): Promise<DocumentType<OfferEntity> | null> {
+    const offer = await this.offerModel.findByIdAndDelete<DocumentType<OfferEntity>>(id).exec();
     if (offer) {
       await this.commentModel.deleteMany({ offerId: id });
       await this.userModel.updateMany({ favoriteOffers: id }, { $pull: { favoriteOffers: id } }).exec();
