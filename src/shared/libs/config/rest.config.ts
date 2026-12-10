@@ -26,6 +26,7 @@ export class RestConfig implements Config<RestSchema> {
       DB_PASSWORD: process.env.DB_PASSWORD,
       DB_PORT: process.env.DB_PORT,
       DB_NAME: process.env.DB_NAME,
+      UPLOAD_DIRECTORY: process.env.UPLOAD_DIRECTORY,
     });
     if (error) {
       throw new Error(`Invalid environment variables: ${error.message}`);
