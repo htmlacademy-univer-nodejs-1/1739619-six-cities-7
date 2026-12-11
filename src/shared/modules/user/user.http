@@ -1,4 +1,5 @@
 @host = http://localhost:4000
+@userId = 507f1f77bcf86cd799439011
 
 ### Регистрация пользователя
 POST {{host}}/users/register
@@ -25,5 +26,13 @@ GET {{host}}/users/login
 ### Выход — пока 501
 DELETE {{host}}/users/login
 
-### Загрузка аватара — пока 501
-POST {{host}}/users/avatar
+### Загрузка аватара
+POST {{host}}/users/{{userId}}/avatar
+Content-Type: multipart/form-data; boundary=AvatarBoundary
+
+--AvatarBoundary
+Content-Disposition: form-data; name="avatar"; filename="avatar-angelina.jpg"
+Content-Type: image/jpeg
+
+< ../../../../markup/img/avatar-angelina.jpg
+--AvatarBoundary--

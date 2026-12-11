@@ -47,6 +47,7 @@ export class Application {
   private _initMiddleware(): void {
     this.server.use(express.json());
     this.server.use('/static', express.static(resolve('markup/img')));
+    this.server.use('/uploads', express.static(resolve(this.config.get('UPLOAD_DIRECTORY'))));
   }
 
   private _initControllers(): void {
