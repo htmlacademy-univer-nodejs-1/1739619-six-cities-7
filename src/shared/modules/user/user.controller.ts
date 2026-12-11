@@ -3,7 +3,14 @@ import { StatusCodes } from 'http-status-codes';
 import { inject, injectable } from 'inversify';
 import { Config, RestSchema } from '../../libs/config/index.js';
 import { Logger } from '../../libs/logger/index.js';
-import { BaseController, HttpError, HttpMethod, ValidateDtoMiddleware } from '../../libs/rest/index.js';
+import {
+  BaseController,
+  HttpError,
+  HttpMethod,
+  UploadFileMiddleware,
+  ValidateDtoMiddleware,
+  ValidateObjectIdMiddleware,
+} from '../../libs/rest/index.js';
 import { Component, UserType } from '../../types/index.js';
 import { fillDTO } from '../../helpers/index.js';
 import { UserService } from './user-service.interface.js';
@@ -37,7 +44,15 @@ export class UserController extends BaseController {
     });
     this.addRoute({ path: '/login', method: HttpMethod.Get, handler: this.checkLogin });
     this.addRoute({ path: '/login', method: HttpMethod.Delete, handler: this.logout });
-    this.addRoute({ path: '/avatar', method: HttpMethod.Post, handler: this.uploadAvatar });
+    this.addRoute({
+      path: '/:userId/avatar',
+      method: HttpMethod.Post,
+      handler: this.uploadAvatar,
+      middlewares: [
+        new ValidateObjectIdMiddleware('userId'),
+        new UploadFileMiddleware(this.config.get('UPLOAD_DIRECTORY'), 'avatar'),
+      ],
+    });
   }
 
   public async create({ body }: CreateUserRequest, res: Response): Promise<void> {
@@ -68,7 +83,7 @@ export class UserController extends BaseController {
     throw new HttpError(StatusCodes.NOT_IMPLEMENTED, 'Authorization is not implemented yet', 'UserController.logout');
   }
 
-  public uploadAvatar(_req: Request, _res: Response): void {
-    throw new HttpError(StatusCodes.NOT_IMPLEMENTED, 'Avatar upload is not implemented yet', 'UserController.uploadAvatar');
+  public uploadAvatar(req: Request, res: Response): void {
+    this.created(res, { filepath: req.file?.path });
   }
 }
