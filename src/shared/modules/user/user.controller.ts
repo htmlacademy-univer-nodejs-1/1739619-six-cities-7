@@ -9,7 +9,6 @@ import {
   HttpMethod,
   UploadFileMiddleware,
   ValidateDtoMiddleware,
-  ValidateObjectIdMiddleware,
 } from '../../libs/rest/index.js';
 import { Component, UserType } from '../../types/index.js';
 import { fillDTO } from '../../helpers/index.js';
@@ -48,11 +47,10 @@ export class UserController extends BaseController {
     this.addRoute({ path: '/login', method: HttpMethod.Get, handler: this.checkLogin });
     this.addRoute({ path: '/login', method: HttpMethod.Delete, handler: this.logout });
     this.addRoute({
-      path: '/:userId/avatar',
+      path: '/avatar',
       method: HttpMethod.Post,
       handler: this.uploadAvatar,
       middlewares: [
-        new ValidateObjectIdMiddleware('userId'),
         new UploadFileMiddleware(this.config.get('UPLOAD_DIRECTORY'), 'avatar'),
       ],
     });

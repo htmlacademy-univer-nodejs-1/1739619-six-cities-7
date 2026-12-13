@@ -1,5 +1,5 @@
 @host = http://localhost:4000
-@userId = 507f1f77bcf86cd799439011
+@token = replace-with-jwt
 
 ### Регистрация пользователя
 POST {{host}}/users/register
@@ -27,7 +27,8 @@ GET {{host}}/users/login
 DELETE {{host}}/users/login
 
 ### Загрузка аватара
-POST {{host}}/users/{{userId}}/avatar
+POST {{host}}/users/avatar
+Authorization: Bearer {{token}}
 Content-Type: multipart/form-data; boundary=AvatarBoundary
 
 --AvatarBoundary

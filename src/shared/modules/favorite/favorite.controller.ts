@@ -37,20 +37,20 @@ export class FavoriteController extends BaseController {
   }
 
   public async index(req: Request, res: Response): Promise<void> {
-    const userId = req.query.userId as string;
+    const userId = req.tokenPayload.id;
     const offers = await this.favoriteService.findByUserId(userId);
     this.ok(res, fillDTO(OfferSummaryRdo, offers));
   }
 
   public async create(req: Request, res: Response): Promise<void> {
-    const userId = req.query.userId as string;
+    const userId = req.tokenPayload.id;
     const offerId = String(req.params.offerId);
     const offer = await this.favoriteService.add({ user: userId, offer: offerId });
     this.ok(res, fillDTO(OfferRdo, offer));
   }
 
   public async delete(req: Request, res: Response): Promise<void> {
-    const userId = req.query.userId as string;
+    const userId = req.tokenPayload.id;
     const offer = await this.favoriteService.remove(userId, String(req.params.offerId));
     if (!offer) {
       throw new HttpError(StatusCodes.NOT_FOUND, 'Offer not found', 'FavoriteController.delete');

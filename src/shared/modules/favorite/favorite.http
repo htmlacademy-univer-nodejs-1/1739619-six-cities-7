@@ -1,11 +1,15 @@
 @host = http://localhost:4000
 @offerId = 507f1f77bcf86cd799439011
+@token = replace-with-jwt
 
-### Список избранного — пока 501
+### Список избранного
 GET {{host}}/favorites
+Authorization: Bearer {{token}}
 
-### Добавление в избранное — пока 501
+### Добавление в избранное
 PUT {{host}}/favorites/{{offerId}}
+Authorization: Bearer {{token}}
 
-### Удаление из избранного — пока 501
+### Удаление из избранного
 DELETE {{host}}/favorites/{{offerId}}
+Authorization: Bearer {{token}}
