@@ -9,6 +9,7 @@ export type RestSchema = {
   DB_PORT: string;
   DB_NAME: string;
   UPLOAD_DIRECTORY: string;
+  JWT_SECRET: string;
 }
 
 export const configRestSchema = Joi.object<RestSchema>({
@@ -20,4 +21,5 @@ export const configRestSchema = Joi.object<RestSchema>({
   DB_PORT: Joi.number().port().cast('string').default('27017'),
   DB_NAME: Joi.string().allow('').default('six-cities'),
   UPLOAD_DIRECTORY: Joi.string().required(),
+  JWT_SECRET: Joi.string().required(),
 }).required();

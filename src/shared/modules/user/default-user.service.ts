@@ -31,7 +31,7 @@ export class DefaultUserService implements UserService {
   }
 
   public async findByEmail(email: string): Promise<DocumentType<UserEntity> | null> {
-    return this.userModel.findOne({ email });
+    return this.userModel.findOne({ email }).select('+password').exec();
   }
 
   public async findById(id: string): Promise<DocumentType<UserEntity> | null> {
