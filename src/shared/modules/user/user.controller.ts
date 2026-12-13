@@ -7,9 +7,9 @@ import {
   BaseController,
   HttpError,
   HttpMethod,
+  PrivateRouteMiddleware,
   UploadFileMiddleware,
   ValidateDtoMiddleware,
-  ValidateObjectIdMiddleware,
 } from '../../libs/rest/index.js';
 import { Component, UserType } from '../../types/index.js';
 import { fillDTO } from '../../helpers/index.js';
@@ -19,6 +19,8 @@ import { LoginUserRequest } from './login-user-request.type.js';
 import { UserRdo } from './rdo/user.rdo.js';
 import { RegisterUserDto } from './dto/register-user.dto.js';
 import { LoginUserDto } from './dto/login-user.dto.js';
+import { AuthService } from '../auth/index.js';
+import { LoggedUserRdo } from './rdo/logged-user.rdo.js';
 
 @injectable()
 export class UserController extends BaseController {
@@ -26,6 +28,7 @@ export class UserController extends BaseController {
     @inject(Component.Logger) logger: Logger,
     @inject(Component.UserService) private readonly userService: UserService,
     @inject(Component.Config) private readonly config: Config<RestSchema>,
+    @inject(Component.AuthService) private readonly authService: AuthService,
   ) {
     super(logger);
 
@@ -45,11 +48,11 @@ export class UserController extends BaseController {
     this.addRoute({ path: '/login', method: HttpMethod.Get, handler: this.checkLogin });
     this.addRoute({ path: '/login', method: HttpMethod.Delete, handler: this.logout });
     this.addRoute({
-      path: '/:userId/avatar',
+      path: '/avatar',
       method: HttpMethod.Post,
       handler: this.uploadAvatar,
       middlewares: [
-        new ValidateObjectIdMiddleware('userId'),
+        new PrivateRouteMiddleware(),
         new UploadFileMiddleware(this.config.get('UPLOAD_DIRECTORY'), 'avatar'),
       ],
     });
@@ -71,8 +74,14 @@ export class UserController extends BaseController {
     this.created(res, fillDTO(UserRdo, user));
   }
 
-  public login(_req: LoginUserRequest, _res: Response): void {
-    throw new HttpError(StatusCodes.NOT_IMPLEMENTED, 'Authorization is not implemented yet', 'UserController.login');
+  public async login({ body }: LoginUserRequest, res: Response): Promise<void> {
+    const user = await this.authService.verify(body);
+    const token = await this.authService.authenticate(user);
+    const responseData = fillDTO(LoggedUserRdo, {
+      email: user.email,
+      token,
+    });
+    this.ok(res, responseData);
   }
 
   public checkLogin(_req: Request, _res: Response): void {

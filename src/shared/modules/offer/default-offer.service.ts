@@ -1,4 +1,5 @@
 import { inject, injectable } from 'inversify';
+import { StatusCodes } from 'http-status-codes';
 import { DocumentType, ReturnModelType } from '@typegoose/typegoose';
 import { OfferService } from './offer-service.interface.js';
 import { OfferEntity } from './offer.entity.js';
@@ -8,6 +9,7 @@ import { AddOfferRatingDto } from './dto/add-offer-rating.dto.js';
 import { CommentEntity } from '../comment/index.js';
 import { UserEntity } from '../user/index.js';
 import { Logger } from '../../libs/logger/index.js';
+import { HttpError } from '../../libs/rest/index.js';
 import { City, Component, SortType } from '../../types/index.js';
 import { DEFAULT_OFFER_COUNT, MAX_PREMIUM_OFFER_COUNT, OFFER_LIST_FIELDS } from './offer.constant.js';
 
@@ -147,6 +149,9 @@ export class DefaultOfferService implements OfferService {
       .select('favoriteOffers')
       .lean<Pick<UserEntity, 'favoriteOffers'>>()
       .exec();
-    return (user?.favoriteOffers ?? []).map((offerId) => offerId.toString());
+    if (!user) {
+      throw new HttpError(StatusCodes.NOT_FOUND, 'User not found', 'DefaultOfferService.getFavoriteOfferIds');
+    }
+    return (user.favoriteOffers ?? []).map((offerId) => offerId.toString());
   }
 }
