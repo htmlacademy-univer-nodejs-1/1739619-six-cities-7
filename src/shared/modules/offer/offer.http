@@ -38,13 +38,15 @@ Content-Type: application/json
   "coordinates": { "latitude": 48.85661, "longitude": 2.351499 }
 }
 
-### Обновление предложения — пока 501
+### Обновление предложения
 PATCH {{host}}/offers/{{offerId}}
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
   "rentPrice": 300
 }
 
-### Удаление предложения — пока 501
+### Удаление предложения
 DELETE {{host}}/offers/{{offerId}}
+Authorization: Bearer {{token}}
