@@ -1,5 +1,7 @@
 import { DocumentType, ReturnModelType } from '@typegoose/typegoose';
 import { inject, injectable } from 'inversify';
+import { StatusCodes } from 'http-status-codes';
+import { HttpError } from '../../libs/rest/index.js';
 import { Component, SortType } from '../../types/index.js';
 import { OfferEntity, OfferService } from '../offer/index.js';
 import { UserService } from '../user/index.js';
@@ -18,11 +20,8 @@ export class DefaultCommentService implements CommentService {
   ) {}
 
   public async create(dto: CreateCommentDto): Promise<DocumentType<CommentEntity>> {
-    if (!await this.offerService.exists(dto.offerId)) {
-      throw new Error('Offer not found');
-    }
     if (!await this.userService.findById(dto.userId)) {
-      throw new Error('Comment author not found');
+      throw new HttpError(StatusCodes.NOT_FOUND, 'Comment author not found', 'DefaultCommentService.create');
     }
 
     const comment = await this.commentModel.create({
@@ -42,7 +41,7 @@ export class DefaultCommentService implements CommentService {
 
     if (!offer) {
       await this.commentModel.deleteOne({ _id: comment.id });
-      throw new Error('Offer not found');
+      throw new HttpError(StatusCodes.NOT_FOUND, 'Offer not found', 'DefaultCommentService.create');
     }
 
     await comment.populate('userId');
