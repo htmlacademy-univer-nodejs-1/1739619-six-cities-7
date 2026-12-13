@@ -24,11 +24,12 @@ export class DefaultFavoriteService implements FavoriteService {
     if (result.matchedCount === 0) {
       throw new HttpError(StatusCodes.NOT_FOUND, 'User not found', 'DefaultFavoriteService.add');
     }
-    const offer = await this.offerService.findById(dto.offer, dto.user);
+    const offer = await this.offerService.findById(dto.offer);
     if (!offer) {
       await this.userModel.updateOne({ _id: dto.user }, { $pull: { favoriteOffers: dto.offer } }).exec();
       throw new HttpError(StatusCodes.NOT_FOUND, 'Offer not found', 'DefaultFavoriteService.add');
     }
+    offer.$locals.isFavorite = true;
     return offer;
   }
 
@@ -37,7 +38,7 @@ export class DefaultFavoriteService implements FavoriteService {
     if (result.matchedCount === 0) {
       throw new HttpError(StatusCodes.NOT_FOUND, 'User not found', 'DefaultFavoriteService.remove');
     }
-    return this.offerService.findById(offerId, userId);
+    return this.offerService.findById(offerId);
   }
 
   public async findByUserId(userId: string): Promise<DocumentType<OfferEntity>[]> {

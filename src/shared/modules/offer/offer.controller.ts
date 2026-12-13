@@ -93,8 +93,7 @@ export class OfferController extends BaseController {
   }
 
   public async create({ body, tokenPayload }: CreateOfferRequest, res: Response): Promise<void> {
-    const result = await this.offerService.create({ ...body, author: tokenPayload.id });
-    const offer = await this.offerService.findById(result.id);
+    const offer = await this.offerService.create({ ...body, author: tokenPayload.id });
     this.created(res, fillDTO(OfferRdo, offer));
   }
 

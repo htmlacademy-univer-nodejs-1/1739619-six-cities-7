@@ -20,7 +20,8 @@ export class DefaultCommentService implements CommentService {
   ) {}
 
   public async create(dto: CreateCommentDto): Promise<DocumentType<CommentEntity>> {
-    if (!await this.userService.findById(dto.userId)) {
+    const user = await this.userService.findById(dto.userId);
+    if (!user) {
       throw new HttpError(StatusCodes.NOT_FOUND, 'Comment author not found', 'DefaultCommentService.create');
     }
 
@@ -44,7 +45,7 @@ export class DefaultCommentService implements CommentService {
       throw new HttpError(StatusCodes.NOT_FOUND, 'Offer not found', 'DefaultCommentService.create');
     }
 
-    await comment.populate('userId');
+    comment.set('userId', user);
     return comment;
   }
 
