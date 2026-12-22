@@ -6,7 +6,7 @@ import { Middleware } from './middleware.interface.js';
 import { HttpError } from '../errors/index.js';
 import { TokenPayload } from '../../../modules/auth/index.js';
 import { JWT_ALGORITHM } from '../../../modules/auth/auth.constant.js';
-import { UserService } from '../../../modules/user/user-service.interface.js';
+import { UserService } from '../../../modules/user/index.js';
 
 function isTokenPayload(payload: unknown): payload is TokenPayload {
   return (
