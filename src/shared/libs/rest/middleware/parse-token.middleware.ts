@@ -6,18 +6,22 @@ import { Middleware } from './middleware.interface.js';
 import { HttpError } from '../errors/index.js';
 import { TokenPayload } from '../../../modules/auth/index.js';
 import { JWT_ALGORITHM } from '../../../modules/auth/auth.constant.js';
+import { UserService } from '../../../modules/user/index.js';
 
 function isTokenPayload(payload: unknown): payload is TokenPayload {
   return (
     (typeof payload === 'object' && payload !== null) &&
     ('email' in payload && typeof payload.email === 'string') &&
     ('name' in payload && typeof payload.name === 'string') &&
-    ('id' in payload && typeof payload.id === 'string')
+    ('id' in payload && typeof payload.id === 'string' && /^[a-f\d]{24}$/i.test(payload.id))
   );
 }
 
 export class ParseTokenMiddleware implements Middleware {
-  constructor(private readonly jwtSecret: string) {}
+  constructor(
+    private readonly jwtSecret: string,
+    private readonly userService: UserService,
+  ) {}
 
   public async execute(req: Request, _res: Response, next: NextFunction): Promise<void> {
     const authorizationHeader = req.headers.authorization;
@@ -25,10 +29,10 @@ export class ParseTokenMiddleware implements Middleware {
       return next();
     }
 
-    const [scheme, token] = authorizationHeader.split(' ');
+    const [scheme, token, extra] = authorizationHeader.split(' ');
 
     try {
-      if (scheme !== 'Bearer' || !token) {
+      if (scheme !== 'Bearer' || !token || extra !== undefined) {
         return next(new HttpError(StatusCodes.UNAUTHORIZED, 'Invalid token', 'ParseTokenMiddleware'));
       }
 
@@ -40,6 +44,9 @@ export class ParseTokenMiddleware implements Middleware {
         return next(new HttpError(StatusCodes.UNAUTHORIZED, 'Invalid token', 'ParseTokenMiddleware'));
       }
 
+      if (!await this.userService.findById(payload.id)) {
+        return next(new HttpError(StatusCodes.UNAUTHORIZED, 'User no longer exists', 'ParseTokenMiddleware'));
+      }
       req.tokenPayload = { ...payload };
       return next();
     } catch {

@@ -29,10 +29,10 @@ export class UserEntity extends defaultClasses.TimeStamps implements User, defau
   @prop({ required: true, default: '', minlength: 1, maxlength: 15 })
   public name: string;
 
-  @prop({ required: true, unique: true, match: /^[\w-.]+@([\w-]+\.)+[\w-]{2,}$/ })
+  @prop({ required: true, unique: true })
   public email: string;
 
-  @prop({ required: false, default: '/img/avatar-angelina.jpg', match: /\.(jpg|png)$/ })
+  @prop({ required: false, default: '/static/avatar-angelina.jpg', match: /\.(jpg|png)$/i })
   public avatarPath?: string;
 
   @prop({ required: true, type: String, enum: UserType })

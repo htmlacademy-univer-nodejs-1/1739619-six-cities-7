@@ -1,12 +1,15 @@
 import { inject, injectable } from 'inversify';
 import express, { Express } from 'express';
+import cors from 'cors';
+import { StatusCodes } from 'http-status-codes';
 import { resolve } from 'node:path';
 import { Logger } from '../shared/libs/logger/index.js';
 import { Config, RestSchema } from '../shared/libs/config/index.js';
 import { DatabaseClient } from '../shared/libs/database-client/index.js';
 import { getMongoURI } from '../shared/helpers/index.js';
 import { Component } from '../shared/types/index.js';
-import { Controller, ExceptionFilter, ParseTokenMiddleware } from '../shared/libs/rest/index.js';
+import { Controller, ExceptionFilter, HttpError, ParseTokenMiddleware } from '../shared/libs/rest/index.js';
+import { UserService } from '../shared/modules/user/index.js';
 
 @injectable()
 export class Application {
@@ -16,6 +19,7 @@ export class Application {
     @inject(Component.Logger) private readonly logger: Logger,
     @inject(Component.Config) private readonly config: Config<RestSchema>,
     @inject(Component.DatabaseClient) private readonly databaseClient: DatabaseClient,
+    @inject(Component.UserService) private readonly userService: UserService,
     @inject(Component.UserController) private readonly userController: Controller,
     @inject(Component.OfferController) private readonly offerController: Controller,
     @inject(Component.CommentController) private readonly commentController: Controller,
@@ -46,7 +50,8 @@ export class Application {
   }
 
   private _initMiddleware(): void {
-    const parseTokenMiddleware = new ParseTokenMiddleware(this.config.get('JWT_SECRET'));
+    const parseTokenMiddleware = new ParseTokenMiddleware(this.config.get('JWT_SECRET'), this.userService);
+    this.server.use(cors());
     this.server.use(express.json());
     this.server.use('/static', express.static(resolve('markup/img')));
     this.server.use('/uploads', express.static(resolve(this.config.get('UPLOAD_DIRECTORY'))));
@@ -58,6 +63,7 @@ export class Application {
     this.server.use('/offers', this.offerController.router);
     this.server.use('/comments', this.commentController.router);
     this.server.use('/favorites', this.favoriteController.router);
+    this.server.use((_req, _res, next) => next(new HttpError(StatusCodes.NOT_FOUND, 'Resource not found', 'Application')));
   }
 
   private _initExceptionFilters(): void {
