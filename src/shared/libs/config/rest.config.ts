@@ -12,11 +12,7 @@ export class RestConfig implements Config<RestSchema> {
   constructor(
     @inject(Component.Logger) private readonly logger: Logger
   ) {
-    const parsedOutput = config();
-
-    if (parsedOutput.error) {
-      throw new Error('Can\'t read .env file. Perhaps the file does not exists.');
-    }
+    config();
 
     const { error, value } = configRestSchema.validate({
       PORT: process.env.PORT,
@@ -28,13 +24,14 @@ export class RestConfig implements Config<RestSchema> {
       DB_NAME: process.env.DB_NAME,
       UPLOAD_DIRECTORY: process.env.UPLOAD_DIRECTORY,
       JWT_SECRET: process.env.JWT_SECRET,
+      PUBLIC_URL: process.env.PUBLIC_URL,
     });
     if (error) {
       throw new Error(`Invalid environment variables: ${error.message}`);
     }
 
     this.config = value;
-    this.logger.info('.env file found and successfully parsed!');
+    this.logger.info('Environment variables successfully validated');
   }
 
   public get<T extends keyof RestSchema>(key: T): RestSchema[T] {

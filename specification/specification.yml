@@ -20,7 +20,7 @@ paths:
       tags:
         - users
       summary: Регистрация пользователя
-      description: Регистрирует обычного пользователя с аватаром по умолчанию. Доступно только анонимным клиентам. Email уникален. Статус pro назначает только сервер. Пароль хранится в виде хеша.
+      description: Регистрирует пользователя выбранного типа regular или pro. Доступно только анонимным клиентам. Email уникален. Аватар необязателен. Пароль хранится в виде хеша.
       requestBody:
         description: Данные нового пользователя.
         required: true
@@ -90,7 +90,7 @@ paths:
       tags:
         - users
       summary: Авторизация пользователя
-      description: 'Проверяет email и пароль. Возвращает сессионный токен для заголовка Authorization: Bearer <token>.'
+      description: 'Проверяет email и пароль. Возвращает JWT для заголовка Authorization: Bearer <token>. Сессии на сервере не хранятся. Для выхода клиент удаляет токен; токен действует до истечения срока.'
       requestBody:
         description: Email и пароль пользователя.
         required: true
@@ -105,11 +105,14 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [token]
+                required: [email, token]
                 properties:
+                  email:
+                    type: string
+                    format: email
                   token:
                     type: string
-                    example: 7cf57df27b184f5493b4e35dc7eca620
+                    description: JWT со сроком действия 2 дня.
         '400':
           $ref: '#/components/responses/badRequest'
         '401':
@@ -128,18 +131,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/user'
-        '401':
-          $ref: '#/components/responses/unauthorized'
-    delete:
-      tags:
-        - users
-      summary: Выход из приложения
-      description: Завершает текущую сессию на сервере. Токен становится недействительным для последующих запросов.
-      security:
-        - bearerAuth: []
-      responses:
-        '204':
-          description: Сессия завершена. Тело ответа отсутствует.
         '401':
           $ref: '#/components/responses/unauthorized'
 
@@ -334,6 +325,8 @@ paths:
           $ref: '#/components/responses/badRequest'
         '404':
           $ref: '#/components/responses/notFound'
+
+  /comments:
     post:
       tags:
         - comments
@@ -342,7 +335,7 @@ paths:
       security:
         - bearerAuth: []
       requestBody:
-        description: Текст комментария и рейтинг.
+        description: Текст комментария, рейтинг и идентификатор предложения.
         required: true
         content:
           application/json:
@@ -438,7 +431,8 @@ components:
     bearerAuth:
       type: http
       scheme: bearer
-      description: Сессионный токен из ответа на запрос авторизации. Сервер проверяет сессию и отзывает токен при выходе.
+      bearerFormat: JWT
+      description: JWT из ответа на запрос авторизации. Передаётся в Authorization. Выход выполняется удалением токена на клиенте.
   responses:
     badRequest:
       description: Ошибка валидации данных. Изменения не сохраняются.
@@ -475,8 +469,8 @@ components:
     createUser:
       type: object
       additionalProperties: false
-      description: Сервер создаёт обычного пользователя с аватаром по умолчанию. Тип пользователя и аватар клиент не передаёт.
-      required: [name, email, password]
+      description: Тип пользователя обязателен. Если avatarPath не передан, используется аватар по умолчанию.
+      required: [name, email, password, type]
       properties:
         name:
           type: string
@@ -494,6 +488,15 @@ components:
           minLength: 6
           maxLength: 12
           example: secret123
+
+        type:
+          type: string
+          enum: [regular, pro]
+        avatarPath:
+          type: string
+          format: uri
+          pattern: '\.([jJ][pP][gG]|[pP][nN][gG])$'
+          description: Необязательная HTTP(S)-ссылка на аватар JPG или PNG.
 
     user:
       type: object
@@ -519,13 +522,13 @@ components:
           format: uri
           readOnly: true
           description: Ссылка на загруженный аватар. До загрузки возвращается ссылка на изображение по умолчанию.
-          pattern: \.(jpg|png)$
-          example: http://localhost:4000/static/default-avatar.png
+          pattern: '\.([jJ][pP][gG]|[pP][nN][gG])$'
+          example: http://localhost:4000/static/avatar-angelina.jpg
         type:
           type: string
           enum: [regular, pro]
           readOnly: true
-          description: regular — обычный пользователь, pro — пользователь с подпиской. При регистрации сервер назначает regular. Статус pro назначает только сервер.
+          description: regular — обычный пользователь, pro — профессиональный пользователь. Тип выбирается при регистрации.
           example: regular
 
     loginUser:
@@ -749,7 +752,7 @@ components:
     createComment:
       type: object
       additionalProperties: false
-      required: [text, rating]
+      required: [text, rating, offerId]
       properties:
         text:
           type: string
@@ -761,6 +764,10 @@ components:
           minimum: 1
           maximum: 5
           example: 5
+
+        offerId:
+          type: string
+          pattern: ^[0-9a-fA-F]{24}$
 
     comment:
       type: object

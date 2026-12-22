@@ -5,6 +5,7 @@ import { Component } from '../../../types/index.js';
 import { Logger } from '../../logger/index.js';
 import { HttpError } from '../errors/index.js';
 import { ExceptionFilter } from './exception-filter.interface.js';
+import { MulterError } from 'multer';
 
 @injectable()
 export class AppExceptionFilter implements ExceptionFilter {
@@ -34,6 +35,16 @@ export class AppExceptionFilter implements ExceptionFilter {
 
     if (error instanceof HttpError) {
       this.handleHttpError(error, res);
+      return;
+    }
+
+    if ('code' in error && error.code === 11000) {
+      res.status(StatusCodes.CONFLICT).json({ message: 'User with this email already exists' });
+      return;
+    }
+
+    if (error instanceof MulterError) {
+      res.status(StatusCodes.BAD_REQUEST).json({ message: error.message });
       return;
     }
 
