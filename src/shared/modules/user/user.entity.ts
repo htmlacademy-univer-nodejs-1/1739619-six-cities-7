@@ -2,6 +2,8 @@ import { defaultClasses, getModelForClass, modelOptions, prop } from '@typegoose
 import { Types } from 'mongoose';
 import { User, UserType } from '../../types/index.js';
 import { createSHA256 } from '../../helpers/index.js';
+import { UserLimits } from '../../constants/validation.constant.js';
+import { IMAGE_EXTENSION_PATTERN } from '../../constants/image.constant.js';
 
 @modelOptions({
   schemaOptions: {
@@ -26,13 +28,13 @@ export class UserEntity extends defaultClasses.TimeStamps implements User, defau
   public _id: Types.ObjectId;
   public id: string;
 
-  @prop({ required: true, default: '', minlength: 1, maxlength: 15 })
+  @prop({ required: true, default: '', minlength: UserLimits.Name.MinimumLength, maxlength: UserLimits.Name.MaximumLength })
   public name: string;
 
   @prop({ required: true, unique: true })
   public email: string;
 
-  @prop({ required: false, default: '/static/avatar-angelina.jpg', match: /\.(jpg|png)$/i })
+  @prop({ required: false, default: '/static/avatar-angelina.jpg', match: IMAGE_EXTENSION_PATTERN })
   public avatarPath?: string;
 
   @prop({ required: true, type: String, enum: UserType })

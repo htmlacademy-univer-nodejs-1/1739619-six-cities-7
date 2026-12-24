@@ -1,9 +1,11 @@
 import { WriteStream } from 'node:fs';
 import { createWriteStream } from 'node:fs';
+import { finished } from 'node:stream/promises';
 import { FileWriter } from './file-writer.interface.js';
 
 export class TSVFileWriter implements FileWriter {
-  private stream: WriteStream;
+  private readonly stream: WriteStream;
+  private error: Error | null = null;
 
   constructor(filename: string) {
     this.stream = createWriteStream(filename, {
@@ -11,16 +13,28 @@ export class TSVFileWriter implements FileWriter {
       encoding: 'utf8',
       autoClose: true,
     });
+    this.stream.on('error', (err) => {
+      this.error = err;
+    });
   }
 
-  public async write(row: string): Promise<unknown> {
-    const writeSuccess = this.stream.write(`${row}\n`);
-    if (!writeSuccess) {
-      return new Promise((resolve) => {
-        this.stream.once('drain', () => resolve(true));
-      });
+  public async write(row: string): Promise<void> {
+    if (this.error) {
+      throw this.error;
     }
+    await new Promise<void>((resolve, reject) => {
+      this.stream.write(`${row}\n`, (err) => {
+        if (err) {
+          reject(err);
+          return;
+        }
+        resolve();
+      });
+    });
+  }
 
-    return Promise.resolve();
+  public async close(): Promise<void> {
+    this.stream.end();
+    await finished(this.stream);
   }
 }

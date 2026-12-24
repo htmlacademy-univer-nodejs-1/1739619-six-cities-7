@@ -10,15 +10,15 @@ export class AuthExceptionFilter implements ExceptionFilter {
   constructor(
     @inject(Component.Logger) private readonly logger: Logger,
   ) {
-    this.logger.info('Register AuthExceptionFilter');
+    this.logger.logInfo('Register AuthExceptionFilter');
   }
 
-  public catch(error: unknown, _req: Request, res: Response, next: NextFunction): void {
+  public handleError(error: unknown, _req: Request, res: Response, next: NextFunction): void {
     if (!(error instanceof BaseUserException)) {
       return next(error);
     }
 
-    this.logger.error(`[AuthModule] ${error.message}`, error);
+    this.logger.logError(`[AuthModule] ${error.message}`, error);
     res.status(error.httpStatusCode)
       .json({
         message: error.message,

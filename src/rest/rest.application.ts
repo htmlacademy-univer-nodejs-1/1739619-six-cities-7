@@ -30,7 +30,7 @@ export class Application {
     this.server = express();
   }
 
-  private async _initDb() {
+  private async initDb() {
     const mongoUri = getMongoURI(
       this.config.get('DB_USER'),
       this.config.get('DB_PASSWORD'),
@@ -42,14 +42,14 @@ export class Application {
     return this.databaseClient.connect(mongoUri);
   }
 
-  private _initServer(): void {
+  private initServer(): void {
     const port = this.config.get('PORT');
     this.server.listen(port).once('listening', () => {
-      this.logger.info(`Server started on http://localhost:${port}`);
+      this.logger.logInfo(`Server started on http://localhost:${port}`);
     });
   }
 
-  private _initMiddleware(): void {
+  private initMiddleware(): void {
     const parseTokenMiddleware = new ParseTokenMiddleware(this.config.get('JWT_SECRET'), this.userService);
     this.server.use(cors());
     this.server.use(express.json());
@@ -58,7 +58,7 @@ export class Application {
     this.server.use(parseTokenMiddleware.execute.bind(parseTokenMiddleware));
   }
 
-  private _initControllers(): void {
+  private initControllers(): void {
     this.server.use('/users', this.userController.router);
     this.server.use('/offers', this.offerController.router);
     this.server.use('/comments', this.commentController.router);
@@ -66,31 +66,31 @@ export class Application {
     this.server.use((_req, _res, next) => next(new HttpError(StatusCodes.NOT_FOUND, 'Resource not found', 'Application')));
   }
 
-  private _initExceptionFilters(): void {
-    this.server.use(this.authExceptionFilter.catch.bind(this.authExceptionFilter));
-    this.server.use(this.appExceptionFilter.catch.bind(this.appExceptionFilter));
+  private initExceptionFilters(): void {
+    this.server.use(this.authExceptionFilter.handleError.bind(this.authExceptionFilter));
+    this.server.use(this.appExceptionFilter.handleError.bind(this.appExceptionFilter));
   }
 
   public async init() {
-    this.logger.info('Application initialization');
+    this.logger.logInfo('Application initialization');
 
-    this.logger.info('Init database…');
-    await this._initDb();
-    this.logger.info('Init database completed');
+    this.logger.logInfo('Init database…');
+    await this.initDb();
+    this.logger.logInfo('Init database completed');
 
-    this.logger.info('Init app-level middleware');
-    this._initMiddleware();
-    this.logger.info('App-level middleware initialization completed');
+    this.logger.logInfo('Init app-level middleware');
+    this.initMiddleware();
+    this.logger.logInfo('App-level middleware initialization completed');
 
-    this.logger.info('Init controllers');
-    this._initControllers();
-    this.logger.info('Controller initialization completed');
+    this.logger.logInfo('Init controllers');
+    this.initControllers();
+    this.logger.logInfo('Controller initialization completed');
 
-    this.logger.info('Init exception filters');
-    this._initExceptionFilters();
-    this.logger.info('Exception filters initialization completed');
+    this.logger.logInfo('Init exception filters');
+    this.initExceptionFilters();
+    this.logger.logInfo('Exception filters initialization completed');
 
-    this.logger.info('Init server…');
-    this._initServer();
+    this.logger.logInfo('Init server…');
+    this.initServer();
   }
 }

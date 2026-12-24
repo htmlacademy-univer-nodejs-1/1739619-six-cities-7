@@ -4,14 +4,15 @@ import { resolve } from 'node:path';
 import { Logger } from './logger.interface.js';
 import { getCurrentModuleDirectoryPath } from '../../helpers/index.js';
 
+const LOG_FILE_PATH = 'logs/rest.log';
+
 @injectable()
 export class PinoLogger implements Logger {
   private readonly logger: PinoInstance;
 
   constructor() {
     const modulePath = getCurrentModuleDirectoryPath();
-    const logFilePath = 'logs/rest.log';
-    const destination = resolve(modulePath, '../../../', logFilePath);
+    const destination = resolve(modulePath, '../../../', LOG_FILE_PATH);
 
     const multiTransport = transport({
       targets: [
@@ -32,19 +33,19 @@ export class PinoLogger implements Logger {
     this.logger.info('Logger created!');
   }
 
-  public debug(message: string, ...args: unknown[]): void {
-    this.logger.debug(message, ...args);
+  public debug(message: string, ...parameters: unknown[]): void {
+    this.logger.debug(message, ...parameters);
   }
 
-  public error(message: string, error: Error, ...args: unknown[]): void {
-    this.logger.error(error, message, ...args);
+  public logError(message: string, error: Error, ...parameters: unknown[]): void {
+    this.logger.error(error, message, ...parameters);
   }
 
-  public info(message: string, ...args: unknown[]): void {
-    this.logger.info(message, ...args);
+  public logInfo(message: string, ...parameters: unknown[]): void {
+    this.logger.info(message, ...parameters);
   }
 
-  public warn(message: string, ...args: unknown[]): void {
-    this.logger.warn(message, ...args);
+  public warn(message: string, ...parameters: unknown[]): void {
+    this.logger.warn(message, ...parameters);
   }
 }

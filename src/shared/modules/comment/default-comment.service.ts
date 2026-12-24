@@ -3,13 +3,13 @@ import { inject, injectable } from 'inversify';
 import { StatusCodes } from 'http-status-codes';
 import { HttpError } from '../../libs/rest/index.js';
 import { Component, SortType } from '../../types/index.js';
-import { OfferEntity, OfferService } from '../offer/index.js';
+import { OfferService } from '../offer/index.js';
 import { UserService } from '../user/index.js';
 import { CommentEntity } from './comment.entity.js';
 import { CommentService } from './comment-service.interface.js';
 import { CreateCommentDto } from './dto/create-comment.dto.js';
 
-import { MAX_COMMENT_COUNT } from './comment.constant.js';
+import { CommentLimits } from './comment.constant.js';
 
 @injectable()
 export class DefaultCommentService implements CommentService {
@@ -32,16 +32,16 @@ export class DefaultCommentService implements CommentService {
       offerId: dto.offerId,
     }) as unknown as DocumentType<CommentEntity>;
 
-    let offer: DocumentType<OfferEntity> | null;
+    let isOfferUpdated = false;
     try {
-      offer = await this.offerService.addRating(dto.offerId, { rating: dto.rating });
-    } catch (error) {
-      await this.commentModel.deleteOne({ _id: comment.id });
-      throw error;
+      isOfferUpdated = Boolean(await this.offerService.addRating(dto.offerId, { rating: dto.rating }));
+    } finally {
+      if (!isOfferUpdated) {
+        await this.commentModel.deleteOne({ _id: comment.id });
+      }
     }
 
-    if (!offer) {
-      await this.commentModel.deleteOne({ _id: comment.id });
+    if (!isOfferUpdated) {
       throw new HttpError(StatusCodes.NOT_FOUND, 'Offer not found', 'DefaultCommentService.create');
     }
 
@@ -52,7 +52,7 @@ export class DefaultCommentService implements CommentService {
   public async findByOfferId(offerId: string): Promise<DocumentType<CommentEntity>[]> {
     return this.commentModel.find<DocumentType<CommentEntity>>({ offerId })
       .sort({ publicationDate: SortType.Down, _id: SortType.Down })
-      .limit(MAX_COMMENT_COUNT)
+      .limit(CommentLimits.MaximumCount)
       .populate('userId')
       .exec();
   }

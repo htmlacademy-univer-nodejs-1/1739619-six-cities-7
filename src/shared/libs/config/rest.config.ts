@@ -31,7 +31,7 @@ export class RestConfig implements Config<RestSchema> {
     }
 
     this.config = value;
-    this.logger.info('Environment variables successfully validated');
+    this.logger.logInfo('Environment variables successfully validated');
   }
 
   public get<T extends keyof RestSchema>(key: T): RestSchema[T] {

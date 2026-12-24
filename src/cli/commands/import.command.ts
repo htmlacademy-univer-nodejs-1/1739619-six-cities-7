@@ -1,6 +1,6 @@
 import { Command } from './command.interface.js';
 import { TSVFileReader } from '../../shared/libs/file-reader/index.js';
-import { createOffer, getErrorMessage, getMongoURI } from '../../shared/helpers/index.js';
+import { createOffer, getMongoURI } from '../../shared/helpers/index.js';
 import { Offer } from '../../shared/types/index.js';
 import { MongoDatabaseClient } from '../../shared/libs/database-client/index.js';
 import { PinoLogger } from '../../shared/libs/logger/index.js';
@@ -69,13 +69,13 @@ export class ImportCommand implements Command {
   }
 
   private onCompleteImport(count: number): void {
-    this.logger.info(`${count} rows imported.`);
+    this.logger.logInfo(`${count} rows imported.`);
     this.databaseClient.disconnect();
   }
 
   public async execute(...parameters: string[]): Promise<void> {
-    const [filename, login, password, host, dbname, salt] = parameters;
-    const uri = getMongoURI(login, password, host, DEFAULT_DB_PORT, dbname);
+    const [filename, login, password, host, databaseName, salt] = parameters;
+    const uri = getMongoURI(login, password, host, DEFAULT_DB_PORT, databaseName);
 
     this.salt = salt;
     this.userService = new DefaultUserService(this.logger, UserModel);
@@ -90,8 +90,7 @@ export class ImportCommand implements Command {
     try {
       await fileReader.read();
     } catch (error) {
-      this.logger.error(`Can't import data from file: ${filename}`, error as Error);
-      getErrorMessage(error);
+      this.logger.logError(`Can't import data from file: ${filename}`, error as Error);
     }
   }
 }
