@@ -1,22 +1,23 @@
 import Joi from 'joi';
 import { Amenity, City, Coordinates, HousingType } from '../../../types/index.js';
+import { CoordinateLimits, OfferLimits } from '../../../constants/validation.constant.js';
 
 export class CreateOfferRequestDto {
   public static schema = Joi.object({
-    title: Joi.string().min(10).max(100).required(),
-    description: Joi.string().min(20).max(1024).required(),
+    title: Joi.string().min(OfferLimits.Title.MinimumLength).max(OfferLimits.Title.MaximumLength).required(),
+    description: Joi.string().min(OfferLimits.Description.MinimumLength).max(OfferLimits.Description.MaximumLength).required(),
     city: Joi.string().valid(...Object.values(City)).required(),
     previewImage: Joi.string().uri().required(),
-    images: Joi.array().items(Joi.string().uri()).length(6).required(),
+    images: Joi.array().items(Joi.string().uri()).length(OfferLimits.Images.Count).required(),
     isPremium: Joi.boolean().required(),
     housingType: Joi.string().valid(...Object.values(HousingType)).required(),
-    roomsCount: Joi.number().integer().min(1).max(8).required(),
-    guestsCount: Joi.number().integer().min(1).max(10).required(),
-    rentPrice: Joi.number().min(100).max(100000).required(),
-    amenities: Joi.array().items(Joi.string().valid(...Object.values(Amenity))).min(1).unique().required(),
+    roomsCount: Joi.number().integer().min(OfferLimits.Rooms.Minimum).max(OfferLimits.Rooms.Maximum).required(),
+    guestsCount: Joi.number().integer().min(OfferLimits.Guests.Minimum).max(OfferLimits.Guests.Maximum).required(),
+    rentPrice: Joi.number().min(OfferLimits.Price.Minimum).max(OfferLimits.Price.Maximum).required(),
+    amenities: Joi.array().items(Joi.string().valid(...Object.values(Amenity))).min(OfferLimits.Amenities.MinimumCount).unique().required(),
     coordinates: Joi.object({
-      latitude: Joi.number().min(-90).max(90).required(),
-      longitude: Joi.number().min(-180).max(180).required(),
+      latitude: Joi.number().min(CoordinateLimits.Latitude.Minimum).max(CoordinateLimits.Latitude.Maximum).required(),
+      longitude: Joi.number().min(CoordinateLimits.Longitude.Minimum).max(CoordinateLimits.Longitude.Maximum).required(),
     }).required(),
   }).required();
 

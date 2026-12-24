@@ -5,14 +5,14 @@ export class CommandParser {
     const parsedCommand: ParsedCommand = {};
     let currentCommand = '';
 
-    for(const arg of cliArguments) {
-      if (arg.startsWith('--')) {
-        parsedCommand[arg] = [];
-        currentCommand = arg;
-      } else if (currentCommand && arg) {
-        parsedCommand[currentCommand].push(arg);
+    cliArguments.forEach((argument) => {
+      if (argument.startsWith('--')) {
+        parsedCommand[argument] = [];
+        currentCommand = argument;
+      } else if (currentCommand && argument) {
+        parsedCommand[currentCommand].push(argument);
       }
-    }
+    });
 
     return parsedCommand;
   }

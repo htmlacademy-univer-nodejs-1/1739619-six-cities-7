@@ -3,7 +3,7 @@ import { UserType } from '../../../types/index.js';
 
 export class UserRdo {
   @Expose()
-  @Transform(({ obj }) => obj._id.toString(), { toClassOnly: true })
+  @Transform(({ obj: user }) => user._id.toString(), { toClassOnly: true })
   public id: string;
 
   @Expose()

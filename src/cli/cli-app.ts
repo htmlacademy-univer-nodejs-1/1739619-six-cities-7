@@ -10,8 +10,8 @@ export class CLIApplication {
     private readonly defaultCommand: string = '--help',
   ) {}
 
-  public registerCommands(commandList: Command[]): void {
-    commandList.forEach((command) => {
+  public registerCommands(commandsToRegister: Command[]): void {
+    commandsToRegister.forEach((command) => {
       if (Object.hasOwn(this.commands, command.getName())) {
         throw new Error(`Command ${command.getName()} is already registered`);
       }
@@ -30,8 +30,8 @@ export class CLIApplication {
     return this.commands[this.defaultCommand];
   }
 
-  public processCommand(argv: string[]): void {
-    const parsedCommand = CommandParser.parse(argv);
+  public processCommand(cliArguments: string[]): void {
+    const parsedCommand = CommandParser.parse(cliArguments);
     const [commandName] = Object.keys(parsedCommand);
     const command = this.getCommand(commandName);
     const commandArguments = parsedCommand[commandName] ?? [];

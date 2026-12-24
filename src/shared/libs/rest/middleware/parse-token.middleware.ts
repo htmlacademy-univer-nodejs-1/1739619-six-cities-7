@@ -5,15 +5,16 @@ import { createSecretKey } from 'node:crypto';
 import { Middleware } from './middleware.interface.js';
 import { HttpError } from '../errors/index.js';
 import { TokenPayload } from '../../../modules/auth/index.js';
-import { JWT_ALGORITHM } from '../../../modules/auth/auth.constant.js';
+import { JwtSettings } from '../../../modules/auth/auth.constant.js';
 import { UserService } from '../../../modules/user/index.js';
+import { ObjectIdSettings } from '../../../constants/validation.constant.js';
 
 function isTokenPayload(payload: unknown): payload is TokenPayload {
   return (
     (typeof payload === 'object' && payload !== null) &&
     ('email' in payload && typeof payload.email === 'string') &&
     ('name' in payload && typeof payload.name === 'string') &&
-    ('id' in payload && typeof payload.id === 'string' && /^[a-f\d]{24}$/i.test(payload.id))
+    ('id' in payload && typeof payload.id === 'string' && ObjectIdSettings.Pattern.test(payload.id))
   );
 }
 
@@ -37,7 +38,7 @@ export class ParseTokenMiddleware implements Middleware {
       }
 
       const { payload } = await jwtVerify(token, createSecretKey(this.jwtSecret, 'utf-8'), {
-        algorithms: [JWT_ALGORITHM],
+        algorithms: [JwtSettings.Algorithm],
       });
 
       if (!isTokenPayload(payload)) {

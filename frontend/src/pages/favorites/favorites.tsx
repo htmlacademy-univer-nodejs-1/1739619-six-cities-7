@@ -12,18 +12,18 @@ const Favorites = (): JSX.Element => {
   const isFavoriteOffersLoading = useAppSelector(getIsFavoriteOffersLoading);
   const favoriteOffers = useAppSelector(getFavoriteOffers);
 
-  const groupedOffersByCity = favoriteOffers.reduce<{ [key: string ]: OfferSummary[] }>((acc, curr) => {
-    if (curr.isFavorite) {
-      const city = curr.city.name;
+  const groupedOffersByCity = favoriteOffers.reduce<{ [key: string ]: OfferSummary[] }>((offersByCity, currentOffer) => {
+    if (currentOffer.isFavorite) {
+      const city = currentOffer.city.name;
 
-      if (!(city in acc)) {
-        acc[city] = [];
+      if (!(city in offersByCity)) {
+        offersByCity[city] = [];
       }
 
-      acc[city].push(curr);
+      offersByCity[city].push(currentOffer);
     }
 
-    return acc;
+    return offersByCity;
   }, {});
 
   if (isFavoriteOffersLoading) {

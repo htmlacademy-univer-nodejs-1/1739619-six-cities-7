@@ -16,7 +16,7 @@ export class CommentController extends BaseController {
     @inject(Component.CommentService) private readonly commentService: CommentService,
   ) {
     super(logger);
-    this.logger.info('Register routes for CommentController…');
+    this.logger.logInfo('Register routes for CommentController…');
     this.addRoute({
       path: '/',
       method: HttpMethod.Post,
@@ -27,6 +27,6 @@ export class CommentController extends BaseController {
 
   public async create({ body, tokenPayload }: CreateCommentRequest, res: Response): Promise<void> {
     const comment = await this.commentService.create({ ...body, userId: tokenPayload.id });
-    this.created(res, fillDTO(CommentRdo, comment));
+    this.sendCreated(res, fillDTO(CommentRdo, comment));
   }
 }

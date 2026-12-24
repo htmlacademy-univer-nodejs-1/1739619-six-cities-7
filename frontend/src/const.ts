@@ -26,9 +26,13 @@ export const URL_MARKER_DEFAULT = 'img/pin.svg';
 export const URL_MARKER_CURRENT = 'img/pin-active.svg';
 export const ZOOM = 13;
 
-export const MAX_COMMENTS = 50;
-export const MIN_COMMENT_LENGTH = 5;
-export const MAX_COMMENT_LENGTH = 1024;
+export const CommentLimits = {
+  MaximumCount: 50,
+  MinimumLength: 5,
+  MaximumLength: 1024,
+} as const;
+
+export const MAX_COMMENTS = CommentLimits.MaximumCount;
 
 
 export enum AppRoute {
@@ -84,12 +88,12 @@ export enum SubmitStatus {
 }
 
 export const Comparator: {
-  [key in SortName]: (a: OfferSummary, b: OfferSummary) => number;
+  [key in SortName]: (firstOffer: OfferSummary, secondOffer: OfferSummary) => number;
 } = {
   Popular: () => 0,
-  PriceIncrease: (a, b) => a.price - b.price,
-  PriceDecrease: (a, b) => b.price - a.price,
-  TopRated: (a, b) => b.rating - a.rating,
+  PriceIncrease: (firstOffer, secondOffer) => firstOffer.price - secondOffer.price,
+  PriceDecrease: (firstOffer, secondOffer) => secondOffer.price - firstOffer.price,
+  TopRated: (firstOffer, secondOffer) => secondOffer.rating - firstOffer.rating,
 };
 
 export const CityLocation: { [key in CityName]: Location } = {

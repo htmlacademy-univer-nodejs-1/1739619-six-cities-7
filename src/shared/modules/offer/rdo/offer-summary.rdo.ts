@@ -3,7 +3,7 @@ import { City, HousingType } from '../../../types/index.js';
 
 export class OfferSummaryRdo {
   @Expose()
-  @Transform(({ obj }) => obj._id.toString(), { toClassOnly: true })
+  @Transform(({ obj: offer }) => offer._id.toString(), { toClassOnly: true })
   public id: string;
 
   @Expose()

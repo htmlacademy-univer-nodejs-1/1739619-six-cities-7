@@ -79,7 +79,12 @@ export const siteData = createSlice({
         }
 
         if (updatedOffer.isFavorite) {
-          state.favoriteOffers = state.favoriteOffers.concat(updatedOffer);
+          const favoriteIndex = state.favoriteOffers.findIndex((favoriteOffer) => favoriteOffer.id === updatedOffer.id);
+          if (favoriteIndex === -1) {
+            state.favoriteOffers.push(updatedOffer);
+          } else {
+            state.favoriteOffers[favoriteIndex] = updatedOffer;
+          }
         } else {
           state.favoriteOffers = state.favoriteOffers.filter((favoriteOffer) => favoriteOffer.id !== updatedOffer.id);
         }

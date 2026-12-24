@@ -1,8 +1,9 @@
 import Joi from 'joi';
+import { RatingLimits } from '../../../constants/validation.constant.js';
 
 export class AddOfferRatingDto {
   public static schema = Joi.object({
-    rating: Joi.number().min(1).max(5).required(),
+    rating: Joi.number().min(RatingLimits.Minimum).max(RatingLimits.Maximum).required(),
   }).required();
 
   public rating: number;

@@ -33,7 +33,7 @@ export class UserController extends BaseController {
   ) {
     super(logger);
 
-    this.logger.info('Register routes for UserController…');
+    this.logger.logInfo('Register routes for UserController…');
     this.addRoute({
       path: '/register',
       method: HttpMethod.Post,
@@ -76,7 +76,7 @@ export class UserController extends BaseController {
       ...body,
       avatarPath: body.avatarPath ?? `${this.config.get('PUBLIC_URL')}/static/avatar-angelina.jpg`,
     }, this.config.get('SALT'));
-    this.created(res, fillDTO(UserRdo, user));
+    this.sendCreated(res, fillDTO(UserRdo, user));
   }
 
   public async login({ body }: LoginUserRequest, res: Response): Promise<void> {
@@ -86,7 +86,7 @@ export class UserController extends BaseController {
       email: user.email,
       token,
     });
-    this.ok(res, responseData);
+    this.sendOk(res, responseData);
   }
 
   public async checkLogin({ tokenPayload }: Request, res: Response): Promise<void> {
@@ -94,7 +94,7 @@ export class UserController extends BaseController {
     if (!user) {
       throw new HttpError(StatusCodes.UNAUTHORIZED, 'User no longer exists', 'UserController.checkLogin');
     }
-    this.ok(res, fillDTO(UserRdo, user));
+    this.sendOk(res, fillDTO(UserRdo, user));
   }
 
   public async uploadAvatar({ file, tokenPayload }: Request, res: Response): Promise<void> {
@@ -107,6 +107,6 @@ export class UserController extends BaseController {
     if (!user) {
       throw new HttpError(StatusCodes.UNAUTHORIZED, 'User no longer exists', 'UserController.uploadAvatar');
     }
-    this.ok(res, fillDTO(UserRdo, user));
+    this.sendOk(res, fillDTO(UserRdo, user));
   }
 }

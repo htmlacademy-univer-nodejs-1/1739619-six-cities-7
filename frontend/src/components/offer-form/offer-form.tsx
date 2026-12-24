@@ -70,6 +70,7 @@ const OfferForm = <T extends Offer | NewOffer>({
   } = offer;
   const [chosenLocation, setChosenLocation] = useState(location);
   const [chosenCity, setChosenCity] = useState(city);
+  const imageOccurrences = new Map<string, number>();
 
   const handleCityChange = (value: keyof typeof CityLocation) => {
     setChosenCity(getCity(value));
@@ -173,21 +174,26 @@ const OfferForm = <T extends Offer | NewOffer>({
       </div>
       <fieldset>
         <legend className="offer-form__label">Photos (6)</legend>
-        {images.map((image, index) => (
-          <div className="form__input-wrapper" key={index}>
-            <label htmlFor={`image-${index}`} className="offer-form__label">
-              Photo {index + 1}
-            </label>
-            <input
-              className="form__input offer-form__text-input"
-              type="url"
-              id={`image-${index}`}
-              name={FormFieldName.images}
-              defaultValue={image}
-              required
-            />
-          </div>
-        ))}
+        {images.map((image, index) => {
+          const occurrence = (imageOccurrences.get(image) ?? 0) + 1;
+          imageOccurrences.set(image, occurrence);
+
+          return (
+            <div className="form__input-wrapper" key={JSON.stringify([image, occurrence])}>
+              <label htmlFor={`image-${index}`} className="offer-form__label">
+                Photo {index + 1}
+              </label>
+              <input
+                className="form__input offer-form__text-input"
+                type="url"
+                id={`image-${index}`}
+                name={FormFieldName.images}
+                defaultValue={image}
+                required
+              />
+            </div>
+          );
+        })}
       </fieldset>
       <fieldset className="type-fieldset">
         <div className="form__input-wrapper">

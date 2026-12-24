@@ -30,7 +30,7 @@ export const createAPI = (): AxiosInstance => {
       toast.dismiss();
       toast.warn(error.response?.data.message || error.message);
 
-      return Promise.reject(error);
+      throw error;
     }
   );
 

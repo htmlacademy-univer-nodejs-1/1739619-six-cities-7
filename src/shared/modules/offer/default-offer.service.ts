@@ -12,6 +12,7 @@ import { Logger } from '../../libs/logger/index.js';
 import { HttpError } from '../../libs/rest/index.js';
 import { City, Component, SortType } from '../../types/index.js';
 import { DEFAULT_OFFER_COUNT, MAX_PREMIUM_OFFER_COUNT, OFFER_LIST_FIELDS } from './offer.constant.js';
+import { RatingLimits } from '../../constants/validation.constant.js';
 
 @injectable()
 export class DefaultOfferService implements OfferService {
@@ -24,7 +25,7 @@ export class DefaultOfferService implements OfferService {
 
   public async create(dto: CreateOfferDto): Promise<DocumentType<OfferEntity>> {
     const offer = new this.offerModel({
-      ...this.getEditableFields(dto),
+      ...DefaultOfferService.getEditableFields(dto),
       author: dto.author,
       publicationDate: dto.publicationDate,
       rating: 0,
@@ -32,7 +33,7 @@ export class DefaultOfferService implements OfferService {
       commentsCount: 0,
     });
     const result = await offer.save() as unknown as DocumentType<OfferEntity>;
-    this.logger.info(`New offer created: ${dto.title}`);
+    this.logger.logInfo(`New offer created: ${dto.title}`);
     await result.populate('author');
     return result;
   }
@@ -68,7 +69,7 @@ export class DefaultOfferService implements OfferService {
   }
 
   public async findFavorites(userId: string): Promise<DocumentType<OfferEntity>[]> {
-    const offerIds = await this.getFavoriteOfferIds(userId);
+    const offerIds = await this.getFavoriteIds(userId);
     const offers = await this.offerModel.find<DocumentType<OfferEntity>>({ _id: { $in: offerIds } })
       .select(OFFER_LIST_FIELDS)
       .sort({ publicationDate: SortType.Down, _id: SortType.Down })
@@ -82,7 +83,7 @@ export class DefaultOfferService implements OfferService {
   public async updateById(id: string, dto: UpdateOfferDto): Promise<DocumentType<OfferEntity> | null> {
     const offer = await this.offerModel.findByIdAndUpdate<DocumentType<OfferEntity>>(
       id,
-      { $set: this.getEditableFields(dto) },
+      { $set: DefaultOfferService.getEditableFields(dto) },
       { returnDocument: 'after' },
     ).exec();
     if (offer) {
@@ -107,7 +108,7 @@ export class DefaultOfferService implements OfferService {
         commentsCount: { $add: [{ $ifNull: ['$commentsCount', 0] }, 1] },
         ratingSum: { $add: [{ $ifNull: ['$ratingSum', 0] }, { $literal: dto.rating }] },
       } },
-      { $set: { rating: { $round: [{ $divide: ['$ratingSum', '$commentsCount'] }, 1] } } },
+      { $set: { rating: { $round: [{ $divide: ['$ratingSum', '$commentsCount'] }, RatingLimits.DecimalPlaces] } } },
     ], { returnDocument: 'after', updatePipeline: true }).exec();
   }
 
@@ -115,7 +116,7 @@ export class DefaultOfferService implements OfferService {
     return await this.offerModel.exists({ _id: id }) !== null;
   }
 
-  private getEditableFields(dto: UpdateOfferDto): UpdateOfferDto {
+  private static getEditableFields(dto: UpdateOfferDto): UpdateOfferDto {
     const fields: UpdateOfferDto = {
       title: dto.title,
       description: dto.description,
@@ -130,27 +131,32 @@ export class DefaultOfferService implements OfferService {
       amenities: dto.amenities,
       coordinates: dto.coordinates,
     };
-    return Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined));
+    for (const fieldName in fields) {
+      if (Object.hasOwn(fields, fieldName) && fields[fieldName as keyof UpdateOfferDto] === undefined) {
+        delete fields[fieldName as keyof UpdateOfferDto];
+      }
+    }
+    return fields;
   }
 
   private async setFavoriteFlags(offers: DocumentType<OfferEntity>[], userId?: string): Promise<DocumentType<OfferEntity>[]> {
     if (!userId || offers.length === 0) {
       return offers;
     }
-    const favoriteIds = new Set(await this.getFavoriteOfferIds(userId));
+    const favoriteIds = new Set(await this.getFavoriteIds(userId));
     offers.forEach((offer) => {
       offer.$locals.isFavorite = favoriteIds.has(offer.id);
     });
     return offers;
   }
 
-  private async getFavoriteOfferIds(userId: string): Promise<string[]> {
+  private async getFavoriteIds(userId: string): Promise<string[]> {
     const user = await this.userModel.findById(userId)
       .select('favoriteOffers')
       .lean<Pick<UserEntity, 'favoriteOffers'>>()
       .exec();
     if (!user) {
-      throw new HttpError(StatusCodes.NOT_FOUND, 'User not found', 'DefaultOfferService.getFavoriteOfferIds');
+      throw new HttpError(StatusCodes.NOT_FOUND, 'User not found', 'DefaultOfferService.getFavoriteIds');
     }
     return (user.favoriteOffers ?? []).map((offerId) => offerId.toString());
   }

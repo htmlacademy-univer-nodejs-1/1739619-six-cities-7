@@ -1,10 +1,11 @@
 import Joi from 'joi';
+import { CommentLimits, ObjectIdSettings, RatingLimits } from '../../../constants/validation.constant.js';
 
 export class CreateCommentDto {
   public static schema = Joi.object({
-    text: Joi.string().min(5).max(1024).required(),
-    rating: Joi.number().min(1).max(5).required(),
-    offerId: Joi.string().hex().length(24).required(),
+    text: Joi.string().min(CommentLimits.MinimumLength).max(CommentLimits.MaximumLength).required(),
+    rating: Joi.number().min(RatingLimits.Minimum).max(RatingLimits.Maximum).required(),
+    offerId: Joi.string().hex().length(ObjectIdSettings.Length).required(),
   }).required();
 
   public text: string;

@@ -20,8 +20,12 @@ export class GenerateCommand implements Command {
     const tsvOfferGenerator = new TsvOfferGenerator(this.initialData);
     const tsvFileWriter = new TSVFileWriter(filepath);
 
-    for (let i = 0; i < offerCount; i++) {
-      await tsvFileWriter.write(tsvOfferGenerator.generate());
+    try {
+      for (let i = 0; i < offerCount; i++) {
+        await tsvFileWriter.write(tsvOfferGenerator.generate());
+      }
+    } finally {
+      await tsvFileWriter.close();
     }
   }
 
@@ -38,6 +42,7 @@ export class GenerateCommand implements Command {
       await this.write(filepath, offerCount);
       console.info(`File ${filepath} was created!`);
     } catch (error: unknown) {
+      process.exitCode = 1;
       console.error('Can\'t generate data');
 
       console.error(getErrorMessage(error));

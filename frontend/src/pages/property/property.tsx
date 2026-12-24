@@ -79,6 +79,7 @@ const Property = (): JSX.Element | null => {
   } = offer;
   const isAuthor = host.email === user;
   const locations = [{ id, ...location }];
+  const imageOccurrences = new globalThis.Map<string, number>();
 
   const handleDeleteClick = () => {
     dispatch(deleteOffer(id));
@@ -94,11 +95,16 @@ const Property = (): JSX.Element | null => {
         <section className="property">
           <div className="property__gallery-container container">
             <div className="property__gallery">
-              {images.map((image, index) => (
-                <div key={`${image}-${index}`} className="property__image-wrapper">
-                  <img className="property__image" src={image} alt="Studio" />
-                </div>
-              ))}
+              {images.map((image) => {
+                const occurrence = (imageOccurrences.get(image) ?? 0) + 1;
+                imageOccurrences.set(image, occurrence);
+
+                return (
+                  <div key={JSON.stringify([image, occurrence])} className="property__image-wrapper">
+                    <img className="property__image" src={image} alt="Studio" />
+                  </div>
+                );
+              })}
             </div>
           </div>
           <div className="property__container container">

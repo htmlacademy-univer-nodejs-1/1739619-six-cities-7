@@ -2,7 +2,7 @@ import type { ChangeEvent, FormEvent } from 'react';
 import { Fragment, useState, useEffect } from 'react';
 
 import type { CommentAuth } from '../../types/types';
-import { STARS_COUNT, MIN_COMMENT_LENGTH, MAX_COMMENT_LENGTH, SubmitStatus } from '../../const';
+import { STARS_COUNT, CommentLimits, SubmitStatus } from '../../const';
 
 type ReviewFormProps = {
   onSubmit: (formData: Omit<CommentAuth, 'id'>) => void;
@@ -12,18 +12,18 @@ type ReviewFormProps = {
 const ReviewForm = ({ onSubmit, submitStatus }: ReviewFormProps) => {
   const [text, setText] = useState<string>('');
   const [rating, setRating] = useState<number>(0);
-  const isSubmiting = submitStatus === SubmitStatus.Pending;
+  const isSubmitting = submitStatus === SubmitStatus.Pending;
 
-  const handleTextareaChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
-    setText(e.target.value);
+  const handleTextareaChange = (evt: ChangeEvent<HTMLTextAreaElement>) => {
+    setText(evt.target.value);
   };
 
-  const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setRating(Number(e.target.value));
+  const handleInputChange = (evt: ChangeEvent<HTMLInputElement>) => {
+    setRating(Number(evt.target.value));
   };
 
-  const handleFormSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const handleFormSubmit = (evt: FormEvent<HTMLFormElement>) => {
+    evt.preventDefault();
 
     onSubmit({
       comment: text,
@@ -55,7 +55,7 @@ const ReviewForm = ({ onSubmit, submitStatus }: ReviewFormProps) => {
               type="radio"
               checked={STARS_COUNT - i === rating}
               onChange={handleInputChange}
-              disabled={isSubmiting}
+              disabled={isSubmitting}
             />
             <label
               htmlFor={`${STARS_COUNT - i}-stars`}
@@ -75,16 +75,16 @@ const ReviewForm = ({ onSubmit, submitStatus }: ReviewFormProps) => {
         placeholder="Tell how was your stay, what you like and what can be improved"
         value={text}
         onChange={handleTextareaChange}
-        disabled={isSubmiting}
+        disabled={isSubmitting}
       />
       <div className="reviews__button-wrapper">
         <p className="reviews__help">
             To submit review please make sure to set{' '}
           <span className="reviews__star">rating</span> and describe your stay
-            between <b className="reviews__text-amount">{MIN_COMMENT_LENGTH} and {MAX_COMMENT_LENGTH} characters</b>.
+            between <b className="reviews__text-amount">{CommentLimits.MinimumLength} and {CommentLimits.MaximumLength} characters</b>.
         </p>
         <button
-          disabled={isSubmiting || !rating || (text.length < MIN_COMMENT_LENGTH || text.length > MAX_COMMENT_LENGTH)}
+          disabled={isSubmitting || !rating || (text.length < CommentLimits.MinimumLength || text.length > CommentLimits.MaximumLength)}
           className="reviews__submit form__submit button"
           type="submit"
         >

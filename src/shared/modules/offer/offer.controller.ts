@@ -33,7 +33,7 @@ export class OfferController extends BaseController {
   ) {
     super(logger);
 
-    this.logger.info('Register routes for OfferController…');
+    this.logger.logInfo('Register routes for OfferController…');
     this.addRoute({ path: '/', method: HttpMethod.Get, handler: this.index });
     this.addRoute({
       path: '/',
@@ -67,7 +67,7 @@ export class OfferController extends BaseController {
     this.addRoute({
       path: '/:offerId',
       method: HttpMethod.Delete,
-      handler: this.delete,
+      handler: this.remove,
       middlewares: [
         new PrivateRouteMiddleware(),
         new ValidateObjectIdMiddleware('offerId'),
@@ -93,7 +93,7 @@ export class OfferController extends BaseController {
     }
     const offers = await this.offerService.find(count, req.tokenPayload?.id);
     const responseData = fillDTO(OfferSummaryRdo, offers);
-    this.ok(res, responseData);
+    this.sendOk(res, responseData);
   }
 
   public async premium(req: Request, res: Response): Promise<void> {
@@ -102,7 +102,7 @@ export class OfferController extends BaseController {
     }
     const offers = await this.offerService.findPremiumByCity(req.query.city as City, req.tokenPayload?.id);
     const responseData = fillDTO(OfferSummaryRdo, offers);
-    this.ok(res, responseData);
+    this.sendOk(res, responseData);
   }
 
   public async show({ params, tokenPayload }: Request<ParamOfferId>, res: Response): Promise<void> {
@@ -110,12 +110,12 @@ export class OfferController extends BaseController {
     if (!offer) {
       throw new HttpError(StatusCodes.NOT_FOUND, 'Offer not found', 'OfferController.show');
     }
-    this.ok(res, fillDTO(OfferRdo, offer));
+    this.sendOk(res, fillDTO(OfferRdo, offer));
   }
 
   public async create({ body, tokenPayload }: CreateOfferRequest, res: Response): Promise<void> {
     const offer = await this.offerService.create({ ...body, author: tokenPayload.id });
-    this.created(res, fillDTO(OfferRdo, offer));
+    this.sendCreated(res, fillDTO(OfferRdo, offer));
   }
 
   public async update({ params, body, tokenPayload }: UpdateOfferRequest, res: Response): Promise<void> {
@@ -124,19 +124,19 @@ export class OfferController extends BaseController {
       throw new HttpError(StatusCodes.NOT_FOUND, 'Offer not found', 'OfferController.update');
     }
     const updatedOffer = await this.offerService.findById(params.offerId, tokenPayload.id);
-    this.ok(res, fillDTO(OfferRdo, updatedOffer));
+    this.sendOk(res, fillDTO(OfferRdo, updatedOffer));
   }
 
-  public async delete({ params }: Request<ParamOfferId>, res: Response): Promise<void> {
+  public async remove({ params }: Request<ParamOfferId>, res: Response): Promise<void> {
     const offer = await this.offerService.deleteById(params.offerId);
     if (!offer) {
-      throw new HttpError(StatusCodes.NOT_FOUND, 'Offer not found', 'OfferController.delete');
+      throw new HttpError(StatusCodes.NOT_FOUND, 'Offer not found', 'OfferController.remove');
     }
-    this.noContent(res);
+    this.sendNoContent(res);
   }
 
   public async getComments({ params }: Request<ParamOfferId>, res: Response): Promise<void> {
     const comments = await this.commentService.findByOfferId(params.offerId);
-    this.ok(res, fillDTO(CommentRdo, comments));
+    this.sendOk(res, fillDTO(CommentRdo, comments));
   }
 }

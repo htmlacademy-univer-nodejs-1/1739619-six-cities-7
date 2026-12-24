@@ -2,6 +2,7 @@ import { defaultClasses, DocumentType, getModelForClass, modelOptions, prop } fr
 import { Types } from 'mongoose';
 import { City, HousingType, Amenity } from '../../types/index.js';
 import { UserEntity } from '../user/index.js';
+import { OfferLimits } from '../../constants/validation.constant.js';
 
 @modelOptions({ schemaOptions: { _id: false } })
 class Coordinates {
@@ -36,10 +37,10 @@ export class OfferEntity extends defaultClasses.TimeStamps implements defaultCla
   public _id: Types.ObjectId;
   public id: string;
 
-  @prop({ required: true, minlength: 10, maxlength: 100 })
+  @prop({ required: true, minlength: OfferLimits.Title.MinimumLength, maxlength: OfferLimits.Title.MaximumLength })
   public title!: string;
 
-  @prop({ required: true, minlength: 20, maxlength: 1024 })
+  @prop({ required: true, minlength: OfferLimits.Description.MinimumLength, maxlength: OfferLimits.Description.MaximumLength })
   public description!: string;
 
   @prop({ required: true, default: Date.now })
@@ -66,13 +67,13 @@ export class OfferEntity extends defaultClasses.TimeStamps implements defaultCla
   @prop({ required: true, type: String, enum: HousingType })
   public housingType!: HousingType;
 
-  @prop({ required: true, min: 1, max: 8 })
+  @prop({ required: true, min: OfferLimits.Rooms.Minimum, max: OfferLimits.Rooms.Maximum })
   public roomsCount!: number;
 
-  @prop({ required: true, min: 1, max: 10 })
+  @prop({ required: true, min: OfferLimits.Guests.Minimum, max: OfferLimits.Guests.Maximum })
   public guestsCount!: number;
 
-  @prop({ required: true, min: 100, max: 100000 })
+  @prop({ required: true, min: OfferLimits.Price.Minimum, max: OfferLimits.Price.Maximum })
   public rentPrice!: number;
 
   @prop({ required: true, type: () => [String], enum: Amenity })
