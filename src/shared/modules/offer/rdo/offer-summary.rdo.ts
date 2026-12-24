@@ -1,5 +1,6 @@
 import { Expose, Transform } from 'class-transformer';
 import { City, HousingType } from '../../../types/index.js';
+import { getImageUrl } from '../../../helpers/common.js';
 
 export class OfferSummaryRdo {
   @Expose()
@@ -25,6 +26,7 @@ export class OfferSummaryRdo {
   public city: City;
 
   @Expose()
+  @Transform(({ value }) => getImageUrl(value), { toClassOnly: true })
   public previewImage: string;
 
   @Expose()

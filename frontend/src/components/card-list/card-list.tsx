@@ -57,7 +57,13 @@ const CardList = (): JSX.Element => {
           </div>
         </section>)}
       <div className="cities__right-section">
-        {!isEmpty && <Map locations={[]} city={activeCity} activeOffer={activeOffer} />}
+        {!isEmpty && (
+          <Map
+            locations={offers.map(({ id, city }) => ({ id, ...city.location }))}
+            city={activeCity}
+            activeOffer={activeOffer}
+          />
+        )}
       </div>
     </div>
   );

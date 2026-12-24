@@ -1,7 +1,8 @@
-import { Expose, Type } from 'class-transformer';
+import { Expose, Transform, Type } from 'class-transformer';
 import { Amenity } from '../../../types/index.js';
-import { UserRdo } from '../../user/rdo/user.rdo.js';
+import { UserRdo } from '../../user/index.js';
 import { OfferSummaryRdo } from './offer-summary.rdo.js';
+import { getImageUrl } from '../../../helpers/common.js';
 
 class CoordinatesRdo {
   @Expose()
@@ -16,6 +17,7 @@ export class OfferRdo extends OfferSummaryRdo {
   public description: string;
 
   @Expose()
+  @Transform(({ value }: { value: string[] }) => value.map(getImageUrl), { toClassOnly: true })
   public images: string[];
 
   @Expose()

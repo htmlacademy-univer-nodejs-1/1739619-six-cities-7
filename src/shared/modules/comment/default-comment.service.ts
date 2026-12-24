@@ -32,14 +32,17 @@ export class DefaultCommentService implements CommentService {
       offerId: dto.offerId,
     }) as unknown as DocumentType<CommentEntity>;
 
+    let isOfferUpdated = false;
     try {
-      const offer = await this.offerService.addRating(dto.offerId, { rating: dto.rating });
-      if (!offer) {
-        throw new HttpError(StatusCodes.NOT_FOUND, 'Offer not found', 'DefaultCommentService.create');
+      isOfferUpdated = Boolean(await this.offerService.addRating(dto.offerId, { rating: dto.rating }));
+    } finally {
+      if (!isOfferUpdated) {
+        await this.commentModel.deleteOne({ _id: comment.id });
       }
-    } catch (error) {
-      await this.commentModel.deleteOne({ _id: comment.id });
-      throw error;
+    }
+
+    if (!isOfferUpdated) {
+      throw new HttpError(StatusCodes.NOT_FOUND, 'Offer not found', 'DefaultCommentService.create');
     }
 
     comment.set('userId', user);
